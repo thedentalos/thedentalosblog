@@ -1,0 +1,1 @@
+{"rewrites":[{"source":"/","destination":"/api/blog"},{"source":"/articles/:slug","destination":"/api/blog?slug=:slug"}],"crons":[{"path":"/api/publish?slot=am","schedule":"0 4 * * *"},{"path":"/api/publish?slot=pm","schedule":"0 13 * * *"}],"functions":{"api/publish.js":{"maxDuration":300}}}
