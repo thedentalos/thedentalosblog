@@ -5,11 +5,13 @@ module.exports=async(req,res)=>{
  if(!CRON_SECRET||req.headers.authorization!=='Bearer '+CRON_SECRET)return res.status(401).end()
  if(!DEEPSEEK_API_KEY||!BLOB_READ_WRITE_TOKEN)return res.status(503).send('Missing configuration')
  const {slot}=req.query
- if(!['am','pm'].includes(slot))return res.status(400).end()
+ if(slot!=='am')return res.status(400).end()
  const day=new Date(Date.now()+18000000).toISOString().slice(0,10), id=day+'-'+slot
  const {posts,etag}=await read()
- if(posts.some(p=>p.id===id))return res.send('Already published')
- const n=2*Math.floor(Date.parse(day)/86400000)+Number(slot==='pm')
+ // Compare Pakistan calendar dates, including across month and year boundaries.
+ const latest=posts[0]?.id?.slice(0,10)
+ if(latest && Date.parse(day)-Date.parse(latest)<2*86400000)return res.send('Not due')
+ const n=posts.length
  const topic=topics[n%topics.length],keyword=['digital growth in Pakistan','clinic growth in Pakistan','dental growth in Islamabad','dental marketing in Pakistan'][n%4]
  const query='TITLE_ABS:dental AND TITLE_ABS:"'+topic+'" AND HAS_ABSTRACT:Y AND SRC:MED AND FIRST_PDATE:[2018-01-01 TO '+day+']'
  const data=await fetch('https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=8&query='+encodeURIComponent(query),{signal:AbortSignal.timeout(18000)}).then(r=>r.json())

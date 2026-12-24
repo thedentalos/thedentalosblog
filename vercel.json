@@ -13,10 +13,6 @@
     {
       "path": "/api/publish?slot=am",
       "schedule": "0 4 * * *"
-    },
-    {
-      "path": "/api/publish?slot=pm",
-      "schedule": "0 13 * * *"
     }
   ],
   "functions": {
